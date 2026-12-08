@@ -1,3 +1,4 @@
+import { interpretaciones } from './meanings.js';
 import type { CartaBaraja } from './types.js';
 
 const palos = [
@@ -7,32 +8,28 @@ const palos = [
   { palo:'Bastos' as const, reino:'Fuego' as const, planeta:'Sol', signo:'Leo', curiosidad:'El basto recuerda el impulso vivo de crear, moverse y sostener una decisión.' }
 ];
 const cortes: Record<number,string> = {1:'As',10:'Sota',11:'Caballo',12:'Rey'};
-const acciones: Record<string,string[]> = {
-  Espadas:['claridad','criterio','discernimiento','honestidad','desprendimiento','estrategia','verdad','coraje','concentración','comunicación','independencia','autoridad'],
-  Oros:['potencial','fundación','paciencia','valor','responsabilidad','constancia','recompensa','evaluación','herencia','prudencia','trabajo','dirección'],
-  Copas:['apertura','sensibilidad','vínculo','compasión','recuerdo','sanación','intuición','alegría','generosidad','escucha','inspiración','sabiduría'],
-  Bastos:['impulso','energía','iniciativa','crecimiento','confianza','progreso','pasión','rapidez','visión','acción','aventura','liderazgo']
-};
 
 export const cartas: CartaBaraja[] = palos.flatMap((config,paloIndex) =>
   Array.from({length:12},(_,index): CartaBaraja => {
     const numero=index+1;
     const nombreBase=cortes[numero] ?? String(numero);
     const nombre=`${nombreBase} de ${config.palo}`;
-    const palabra=acciones[config.palo][index];
+    const [tema,general,amor,trabajo,bloqueo,consejo,pregunta]=interpretaciones[config.palo][index];
+    const palabra=tema.toLowerCase();
     return {
       id:`${config.palo.toLowerCase()}-${numero}`,numero,nombre,reino:config.reino,palo:config.palo,
-      imagenUrl:`./assets/cartas/${config.palo.toLowerCase()}-${numero}.png`,
+      imagenUrl:`./assets/cartas/${config.palo.toLowerCase()}-${numero}.svg`,
       asociacionAstrologica:{planeta:config.planeta,signo:config.signo,elemento:config.reino},
+      reflexion:pregunta,fortaleza:tema,
       significadoDerecho:{
         palabrasClave:[palabra,config.reino.toLowerCase(),'movimiento consciente'],
-        general:`El ${nombre} activa ${palabra} y propone avanzar desde una decisión acorde con el reino del ${config.reino}.`,
-        amor:`En el vínculo, ${palabra} favorece gestos sinceros y una presencia más consciente.`,
-        trabajo:`En los proyectos, ${palabra} ayuda a organizar recursos y sostener una dirección clara.`
+        general,
+        amor,
+        trabajo
       },
       significadoInvertido:{
         palabrasClave:[`bloqueo de ${palabra}`,'duda','ajuste'],
-        general:`El ${nombre} invertido muestra que ${palabra} necesita revisar sus excesos o retirar una resistencia interna.`,
+        general:bloqueo,
         bloqueo:'La energía se dispersa o se aferra demasiado a una forma conocida de actuar.',
         consejo:'Detente, observa qué necesita equilibrio y vuelve a iniciar desde un paso concreto.'
       },

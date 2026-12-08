@@ -28,6 +28,8 @@ export interface CartaBaraja {
   reino: Reino;
   palo: Palo;
   imagenUrl: string;
+  reflexion: string;
+  fortaleza: string;
   asociacionAstrologica: AsociacionAstrologica;
   significadoDerecho: SignificadoBase;
   significadoInvertido: SignificadoInvertido;

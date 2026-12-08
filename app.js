@@ -1,3 +1,7 @@
+import { initEnvironment } from './environment.js';
+import { cardAnalysis } from './analysis.js';
+import { initCosmos } from './cosmos.js';
+import { initExperience, openRitual, saveBirthReading } from './experience.js';
 import { cartas } from './mockData.js';
 import { calcularArcanoNacimiento } from './arcanoCalculator.js';
 
@@ -6,6 +10,9 @@ const estado = {
   palo:'Espadas', cartaActualId:'espadas-1', orientacion:'derecho',
   consultadas:new Set()
 };
+try { estado.consultadas=new Set(JSON.parse(localStorage.getItem('nashao-progress')||'[]').filter(id=>cartas.some(c=>c.id===id))); } catch {}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function animateReveal(element){ if(reduceMotion.matches||document.body.classList.contains('motion-paused'))return; element.getAnimations().forEach(a=>a.cancel()); element.animate([{opacity:.2,filter:'blur(5px)',translate:'0 12px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'}); }
 const romanos={1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X',11:'XI',12:'XII'};
 const actual=()=>cartas.find(c=>c.id===estado.cartaActualId)||cartas[0];
 const delReino=palo=>cartas.filter(c=>c.palo===palo);
@@ -61,20 +68,6 @@ const curiosidadesRapidas=[
 ];
 let indiceCuriosidad=-1;
 
-const consejosPorSigno={
-  Aries:'Tu arcano es Bastos. Tu camino está lleno de iniciativa y coraje: lidera con determinación, pero recuerda medir el impulso antes de actuar.',
-  Leo:'Tu arcano es Bastos. Tu camino está lleno de brillo creativo y magnetismo: comparte tu luz con generosidad y mantén el corazón abierto.',
-  Sagitario:'Tu arcano es Bastos. Tu camino está lleno de expansión y búsqueda: confía en tu intuición viajera y convierte cada experiencia en sabiduría.',
-  Tauro:'Tu arcano es Oros. Tu camino está lleno de constancia y disfrute sensorial: construye paso a paso lo que te brinda paz y seguridad real.',
-  Virgo:'Tu arcano es Oros. Tu camino está lleno de discernimiento y orden: tu atención al detalle transforma cualquier idea en una obra sólida.',
-  Capricornio:'Tu arcano es Oros. Tu camino está lleno de disciplina y propósito: cada esfuerzo paciente que siembras hoy sostiene tu cima mañana.',
-  Géminis:'Tu arcano es Espadas. Tu camino está lleno de curiosidad y palabra viva: usa tu agilidad mental para tender puentes y aclarar dudas.',
-  Libra:'Tu arcano es Espadas. Tu camino está lleno de búsqueda de justicia y armonía: decide desde tu centro sin sacrificar tu propia verdad.',
-  Acuario:'Tu arcano es Espadas. Tu camino está lleno de visión y libertad: atrévete a pensar distinto y a renovar aquello que ya cumplió su ciclo.',
-  Cáncer:'Tu arcano es Copas. Tu camino está lleno de sensibilidad y refugio: honra lo que sientes y protege aquello que nutre tu mundo interior.',
-  Escorpio:'Tu arcano es Copas. Tu camino está lleno de profundidad y transformación: tu mirada atraviesa las apariencias y renace más fuerte.',
-  Piscis:'Tu arcano es Copas. Tu camino está lleno de empatía e inspiración: deja fluir tu intuición sin perder el ancla en tu propio bienestar.'
-};
 
 function mostrarCuriosidad(indice){
   const [palo,numero,texto]=curiosidadesRapidas[indice];
@@ -94,6 +87,7 @@ function toast(mensaje){
 }
 function renderCard(){
   const c=actual(); estado.consultadas.add(c.id);
+  try { localStorage.setItem('nashao-progress',JSON.stringify([...estado.consultadas])); } catch {}
   const invertida=estado.orientacion==='invertido';
   const significado=invertida?c.significadoInvertido:c.significadoDerecho;
   $('#cardNumber').textContent=romanos[c.numero]; $('#cardLabel').textContent=c.nombre.toUpperCase();
@@ -123,16 +117,23 @@ function renderCard(){
   const position=items.findIndex(x=>x.id===c.id)+1;
   $('#deckPosition').textContent=`${position} / ${items.length}`;
   sincronizarCuriosidad(c);
+  $('#orientationStatus').textContent=`${c.nombre} · ${invertida?'Invertida':'Al derecho'}`;
+  $('#derechoBtn').setAttribute('aria-pressed',String(!invertida));
+  $('#invertidoBtn').setAttribute('aria-pressed',String(invertida));
+  $('#cardSelect').value=c.id;
+  animateReveal($('#realCardImage')); animateReveal($('.meaning-panel'));
+  const detail=cardAnalysis({id:c.id,inverted:invertida});
+  $('#extendedMeaning').innerHTML=`<summary>Lectura detallada y práctica personal</summary>${detail.paragraphs.map(p=>`<p>${p}</p>`).join('')}<h4>Un paso concreto</h4><p>${detail.action}</p><blockquote>${detail.question}</blockquote>`;
   renderProgress();
 }
 
 function actualizarTabs(){
   document.querySelectorAll('.realm-tab').forEach(b=>{
-    const activo=b.dataset.reino===estado.palo; b.classList.toggle('active',activo); b.setAttribute('aria-selected',String(activo));
+    const activo=b.dataset.reino===estado.palo; b.classList.toggle('active',activo); b.setAttribute('aria-selected',String(activo));b.tabIndex=activo?0:-1;if(activo)$('#realmPanel').setAttribute('aria-labelledby',b.id);
   });
 }
 function seleccionar(id){
-  if(!id||id===estado.cartaActualId)return;
+  if(!id)return;
   estado.cartaActualId=id;
   estado.palo=actual().palo; actualizarTabs(); renderCard(); toast(`${actual().nombre} revelada`);
 }
@@ -144,9 +145,14 @@ function navegar(delta){
 }
 
 function renderProgress(){
+  $('#deckProgress').value=estado.consultadas.size;
+  $('#deckProgressText').textContent=`Tu recorrido · ${estado.consultadas.size} de 48 cartas`;
   $('#progressText').textContent=`${estado.consultadas.size} de ${cartas.length} cartas consultadas`;
 }
 
+$('#cardSelect').innerHTML=cartas.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+$('#cardSelect').addEventListener('change',e=>seleccionar(e.target.value));
+$('#drawCard').addEventListener('click',openRitual);
 document.querySelectorAll('.realm-tab').forEach(b=>{
   b.addEventListener('click',()=>{
     estado.palo=b.dataset.reino; seleccionar(delReino(estado.palo)[0].id); actualizarTabs();
@@ -158,7 +164,7 @@ $('#prevCard').addEventListener('click',()=>navegar(-1));
 $('#nextCard').addEventListener('click',()=>navegar(1));
 $('#nextCuriosity').addEventListener('click',()=>{
   indiceCuriosidad=(indiceCuriosidad+1)%curiosidadesRapidas.length;
-  mostrarCuriosidad(indiceCuriosidad);
+  mostrarCuriosidad(indiceCuriosidad); animateReveal($('.quick-curiosity'));
 });
 
 const nachoDialog=$('#nachoDialog');
@@ -174,9 +180,45 @@ $('#calculatorForm').addEventListener('submit',e=>{
   const r=calcularArcanoNacimiento($('#birthDate').value);
   if(!r){toast('Introduce una fecha válida');return}
   const el=$('#calculatorResult');
-  el.innerHTML=`<div class="arcana-result-copy"><h3>${r.signo.toLocaleUpperCase('es-ES')} · ${r.elemento.toLocaleUpperCase('es-ES')} · ${r.palo.toLocaleUpperCase('es-ES')}</h3><p>${consejosPorSigno[r.signo]}</p></div>`;
+  const carta=cartas.find(c=>c.palo===r.palo&&c.numero===r.numero);
+  const digits=$('#birthDate').value.replaceAll('-','').split('').map(Number);
+  let value=digits.reduce((sum,n)=>sum+n,0);
+  const steps=[`${digits.join(' + ')} = ${value}`];
+  while(value>12){const parts=String(value).split('').map(Number);value=parts.reduce((sum,n)=>sum+n,0);steps.push(`${parts.join(' + ')} = ${value}`);}
+  const synthesis=`${carta.nombre} · ${r.signo} · ${r.elemento}.\n\n${cardAnalysis({id:carta.id,inverted:false}).paragraphs.join('\n\n')}\n\nFortaleza: ${carta.fortaleza}.\nDesafío: ${carta.significadoInvertido.bloqueo}\n\nEn tus vínculos: ${carta.significadoDerecho.amor}\nEn proyectos: ${carta.significadoDerecho.trabajo}\n\nPráctica: ${carta.significadoInvertido.consejo}\n\n${carta.reflexion}`;
+  el.innerHTML=`<img class="birth-card" src="${carta.imagenUrl}" alt="${carta.nombre}"><div class="arcana-result-copy"><span class="result-eyebrow">TU CARTA DE NACIMIENTO · ${r.numero}</span><h3>${carta.nombre}</h3><p>${r.signo} · ${r.elemento}</p><p>${carta.significadoDerecho.general}</p><div class="birth-insights"><div><h4>Tu fortaleza simbólica</h4><p>${carta.fortaleza}. ${carta.significadoDerecho.trabajo}</p></div><div><h4>Un desafío para observar</h4><p>${carta.significadoInvertido.bloqueo}</p></div></div><div class="birth-depth"><h4>Cómo integrar esta carta</h4><p>${cardAnalysis({id:carta.id,inverted:false}).paragraphs[1]}</p><h4>Una práctica personal</h4><p>${carta.significadoInvertido.consejo} Anota lo que observas durante una semana y distingue los hechos de las expectativas.</p></div><blockquote>${carta.reflexion}</blockquote><details class="birth-method"><summary>Cómo llegamos a tu carta</summary><ol><li>Sumamos los dígitos de tu fecha: ${steps.join(' → ')}.</li><li>El número ${r.numero} elige la carta dentro del palo.</li><li>${r.signo} se asocia a ${r.elemento}, y este elemento al palo de ${r.palo}.</li></ol><p>Es el método simbólico de NASHAO para la baraja española; no una equivalencia con los arcanos mayores del tarot.</p></details><div class="birth-actions"><button class="secondary-button" id="exploreBirth" type="button">Explorar esta carta →</button><button class="secondary-button" id="saveBirth" type="button">Guardar carta natal</button></div><p id="birthSaveStatus" role="status"></p></div>`;
+  $('#saveBirth').addEventListener('click',()=>{if(saveBirthReading(carta,synthesis)){$('#saveBirth').disabled=true;$('#saveBirth').textContent='✓ Guardada en tu diario';$('#birthSaveStatus').textContent='Puedes añadir tu reflexión en el diario.';}else $('#birthSaveStatus').textContent='No se pudo guardar. Comprueba el almacenamiento o el límite de 100 consultas.';});
   el.classList.add('visible');
-  el.animate([{opacity:0,transform:'scale(.8) rotate(-5deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});
+  animateReveal(el);
+  $('#exploreBirth').addEventListener('click',()=>{estado.orientacion='derecho';seleccionar(carta.id);$('#mazo').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth'});});
+  el.scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth',block:'nearest'});
+
 });
 
+$('#birthDate').max=new Date().toLocaleDateString('en-CA');
+$('#menuToggle').addEventListener('click',()=>{
+ const open=$('#menuToggle').getAttribute('aria-expanded')!=='true';
+ $('#menuToggle').setAttribute('aria-expanded',String(open));
+ $('#menuToggle').setAttribute('aria-label',open?'Cerrar menú':'Abrir menú');
+ $('#mainNav').classList.toggle('open',open);
+});
+$('#mainNav').addEventListener('click',()=>{ $('#mainNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false');$('#menuToggle').setAttribute('aria-label','Abrir menú'); });
+const sectionObserver=new IntersectionObserver(entries=>{
+ const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+ if(!visible)return;
+ document.querySelectorAll('#mainNav a').forEach(a=>{const active=a.hash===`#${visible.target.id}`;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+},{rootMargin:'-15% 0px -50% 0px',threshold:0});
+document.querySelectorAll('main > section[id]').forEach(s=>sectionObserver.observe(s));
+document.querySelectorAll('.realm-tab').forEach((button,index)=>button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('.realm-tab')];const next=tabs[(index+(e.key==='ArrowRight'?1:3))%4];next.focus();next.click();}));
 renderCard();
+
+initExperience(record=>{
+ estado.consultadas.add(record.id);
+ try{localStorage.setItem('nashao-progress',JSON.stringify([...estado.consultadas]));}catch{}
+ renderProgress();
+});
+
+initEnvironment();
+initCosmos();
+
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('#mainNav').classList.contains('open')){$('#mainNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false');$('#menuToggle').setAttribute('aria-label','Abrir menú');$('#menuToggle').focus();}});
