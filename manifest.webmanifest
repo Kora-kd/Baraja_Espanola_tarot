@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "NASHAO — Baraja Española",
+  "short_name": "NASHAO",
+  "description": "Cartas, rituales de reflexión y tu diario personal.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b16",
+  "theme_color": "#101223",
+  "icons": [
+    {"src":"assets/app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}

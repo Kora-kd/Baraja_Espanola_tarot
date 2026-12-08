@@ -32,9 +32,14 @@ export function reducirTeosofico(valor){
 }
 
 export function calcularArcanoNacimiento(fecha){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
   const [anioTexto,mesTexto,diaTexto]=fecha.split('-');
   const dia=Number(diaTexto),mes=Number(mesTexto),anio=Number(anioTexto);
   if(!dia||!mes||!anio||dia<1||dia>31||mes<1||mes>12) return null;
+  const fechaReal=new Date(0);
+  fechaReal.setFullYear(anio,mes-1,dia);
+  fechaReal.setHours(0,0,0,0);
+  if(fechaReal.getFullYear()!==anio||fechaReal.getMonth()!==mes-1||fechaReal.getDate()!==dia||fechaReal>new Date()) return null;
   const signo=signoZodiacal(dia,mes);
   if(!signo) return null;
   const suma=dia+mes+anio;

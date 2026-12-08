@@ -8,9 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg">
+  <link rel="apple-touch-icon" href="assets/app-icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
   <div class="cosmos" aria-hidden="true">
     <div class="nebula nebula-one"></div>
     <div class="nebula nebula-two"></div>
@@ -27,18 +31,21 @@
         <small>BARAJA ESPAÑOLA</small>
       </span>
     </a>
-    <nav class="nav-links" aria-label="Navegación principal">
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú">☰</button>
+    <nav id="mainNav" class="nav-links" aria-label="Navegación principal">
       <a class="active" href="#inicio">Inicio</a>
-      <a href="#mazo">Explorar Reinos</a>
-      <a href="#calculadora">Arcano Natal</a>
+      <a href="#mazo">Mazo</a>
+      <a href="#ritual">Ritual</a>
+      <a href="#calculadora">Carta natal</a>
+      <a href="#diario">Diario</a>
     </nav>
-    <button class="who-is-nacho" id="openNacho" type="button" aria-haspopup="dialog" aria-controls="nachoDialog">
+    <button class="who-is-nacho" id="openNacho" aria-label="¿Quién es Nashao?" type="button" aria-haspopup="dialog" aria-controls="nachoDialog">
       <img src="./assets/cats/icon-1.png" alt="">
       <span>¿Quién es Nashao?</span>
     </button>
   </header>
 
-  <main>
+  <main id="mainContent" tabindex="-1">
     <section class="hero" id="inicio">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> SABIDURÍA EN MOVIMIENTO <span></span></p>
@@ -50,13 +57,35 @@
         </div>
       </div>
 
-      <div class="hero-art" role="img" aria-label="Silueta minimalista de un gato negro rodeado de cartas">
+      <div class="hero-art" role="img" aria-label="Nashao, un gato negro que mueve la cola y mira las cartas flotantes">
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
         <div class="planet planet-one"></div>
         <div class="planet planet-two"></div>
         <div class="cat-hero" aria-hidden="true">
-          <img src="./assets/nacho-silhouette.png" alt="">
+          <img class="cat-still" src="./assets/nacho-silhouette.png" alt="">
+          <svg class="cat-puppet" viewBox="0 0 629 913" focusable="false" aria-hidden="true">
+            <defs>
+              <path id="nashaoTailShape" d="M0 300H210V737Q222 778 284 800L300 841Q150 857 35 785L0 750Z"/>
+              <linearGradient id="nashaoNeckFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white"/><stop offset=".315" stop-color="white"/><stop offset=".37" stop-color="black"/><stop offset="1" stop-color="black"/></linearGradient>
+              <linearGradient id="nashaoBodyFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="black"/><stop offset=".315" stop-color="black"/><stop offset=".37" stop-color="white"/><stop offset="1" stop-color="white"/></linearGradient>
+              <mask id="nashaoBodyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="629" height="913"><rect width="629" height="913" fill="url(#nashaoBodyFade)"/><use href="#nashaoTailShape" fill="black"/></mask>
+              <mask id="nashaoHeadMask" maskUnits="userSpaceOnUse" x="0" y="0" width="629" height="913"><rect width="629" height="913" fill="url(#nashaoNeckFade)"/></mask>
+              <clipPath id="nashaoTailClip"><use href="#nashaoTailShape"/></clipPath>
+              <clipPath id="nashaoEyeClip"><path d="M309 203Q324 196 346 194Q345 215 326 224Q310 226 309 203Z"/></clipPath>
+            </defs>
+            <image href="./assets/nacho-silhouette.png" width="629" height="913" mask="url(#nashaoBodyMask)"/>
+            <g class="nashao-tail"><g class="nashao-tail-flex"><image href="./assets/nacho-silhouette.png" width="629" height="913" clip-path="url(#nashaoTailClip)"/></g></g>
+            <g class="nashao-head">
+              <image href="./assets/nacho-silhouette.png" width="629" height="913" mask="url(#nashaoHeadMask)"/>
+              <path d="M306 202Q325 192 349 191L348 214Q331 231 309 226Z" fill="#090a0a"/>
+              <g class="nashao-blink">
+                <path d="M309 203Q324 196 346 194Q345 215 326 224Q310 226 309 203Z" fill="#edce63"/>
+                <g clip-path="url(#nashaoEyeClip)"><path class="nashao-pupil" d="M333 193Q340 201 333 218Q329 211 330 197Z" fill="#101019"/></g>
+                <circle cx="316" cy="205" r="2.5" fill="#fff5ce" opacity=".8"/>
+              </g>
+            </g>
+          </svg>
         </div>
         <div class="floating-card mini-card-left">I</div>
         <div class="floating-card mini-card-right">XII</div>
@@ -75,22 +104,24 @@
       </div>
 
       <div class="realm-tabs" role="tablist" aria-label="Filtrar por reino">
-        <button class="realm-tab active" data-reino="Espadas" role="tab" aria-selected="true">
+        <button class="realm-tab active" data-reino="Espadas" id="realmEspadas" aria-controls="realmPanel" tabindex="0" role="tab" aria-selected="true">
           <span class="realm-icon sword" aria-hidden="true"><img src="./assets/suits/espadas.png" alt=""></span><span><small>AIRE</small>Espadas</span>
         </button>
-        <button class="realm-tab" data-reino="Oros" role="tab" aria-selected="false">
+        <button class="realm-tab" data-reino="Oros" id="realmOros" aria-controls="realmPanel" tabindex="-1" role="tab" aria-selected="false">
           <span class="realm-icon coin" aria-hidden="true"><img src="./assets/suits/oros.png" alt=""></span><span><small>TIERRA</small>Oros</span>
         </button>
-        <button class="realm-tab" data-reino="Copas" role="tab" aria-selected="false">
+        <button class="realm-tab" data-reino="Copas" id="realmCopas" aria-controls="realmPanel" tabindex="-1" role="tab" aria-selected="false">
           <span class="realm-icon cup" aria-hidden="true"><img src="./assets/suits/copas.png" alt=""></span><span><small>AGUA</small>Copas</span>
         </button>
-        <button class="realm-tab" data-reino="Bastos" role="tab" aria-selected="false">
+        <button class="realm-tab" data-reino="Bastos" id="realmBastos" aria-controls="realmPanel" tabindex="-1" role="tab" aria-selected="false">
           <span class="realm-icon wand" aria-hidden="true"><img src="./assets/suits/bastos.png" alt=""></span><span><small>FUEGO</small>Bastos</span>
         </button>
       </div>
 
+      <div class="deck-toolbar"><label for="cardSelect">Elige una carta <select id="cardSelect"></select></label><button id="drawCard" class="secondary-button" type="button">✧ Una carta para ti</button></div>
+      <div class="deck-progress"><span id="deckProgressText"></span><progress id="deckProgress" max="48" value="0" aria-label="Cartas consultadas"></progress></div>
       <div class="study-layout">
-        <article class="card-workspace">
+        <article class="card-workspace" id="realmPanel" role="tabpanel" aria-labelledby="realmEspadas">
           <div class="orientation-bar">
             <div class="orientation-toggle" role="group" aria-label="Orientación de la carta">
               <button id="derechoBtn" class="active" data-orientacion="derecho">Al derecho</button>
@@ -114,6 +145,7 @@
                   </div>
                 </div>
               </div>
+              <p class="orientation-status" id="orientationStatus"></p>
               <div class="card-navigation">
                 <button id="prevCard" type="button" aria-label="Carta anterior">←</button>
                 <span id="deckPosition">1 / 8</span>
@@ -127,6 +159,7 @@
               <div class="astrology-row" id="astrologyRow"></div>
               <div class="keywords" id="keywordList"></div>
               <p class="meaning-text" id="meaningText"></p>
+              <details class="extended-meaning" id="extendedMeaning"></details>
               <div class="context-grid">
                 <div><span id="contextLabelOne">Amor</span><p id="contextTextOne"></p></div>
                 <div><span id="contextLabelTwo">Trabajo</span><p id="contextTextTwo"></p></div>
@@ -138,11 +171,36 @@
       </div>
     </section>
 
+    <section class="study-guide" aria-labelledby="studyGuideTitle">
+      <div class="learning-card">
+        <div class="learning-header">
+          <div class="mystic-woman" aria-hidden="true"><img src="./assets/nacho-guide.jpg" alt=""></div>
+          <div><span>CURIOSIDADES DEL MAZO</span><strong id="studyGuideTitle">MIRA NOCTURNA</strong></div>
+        </div>
+        <div class="quick-curiosity">
+          <span id="learningCuriosityTitle">+ CURIOSIDAD RÁPIDA</span>
+          <p id="learningCuriosity"></p>
+          <button class="next-curiosity" id="nextCuriosity" type="button">Otra curiosidad del mazo <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ritual-section" id="ritual" aria-labelledby="ritualTitle">
+      <div class="section-heading"><div><p class="eyebrow">EL UMBRAL DE TU INTUICIÓN</p><h2 id="ritualTitle">Un momento para ti</h2></div><button id="soundToggle" class="secondary-button" type="button" aria-pressed="false">Sonido: apagado</button></div>
+      <p class="section-intro">Respira, piensa en lo que quieres explorar y deja que los símbolos abran otra perspectiva. Estas lecturas son una invitación a reflexionar.</p>
+      <div class="ritual-controls"><fieldset><legend>Elige tu lectura</legend><label><input type="radio" name="readingMode" value="one" checked> Una carta</label><label><input type="radio" name="readingMode" value="three"> Situación · Desafío · Consejo</label></fieldset><button id="shuffleCards" class="primary-button" type="button">✧ Barajar y comenzar</button></div>
+      <p id="ritualStatus" class="ritual-status" role="status">El mazo está esperando. Elige una lectura para comenzar.</p>
+      <details class="ambience-settings"><summary>Ambiente y movimiento</summary><div><label for="skyIntensity">Intensidad del cielo</label><input id="skyIntensity" type="range" min="0" max="100" value="65"><output id="skyIntensityValue" for="skyIntensity">65 %</output><button class="secondary-button" id="pauseMotion" type="button" aria-pressed="false">Pausar movimiento</button></div><p>Tu preferencia se guarda en este navegador. La opción del sistema de reducir movimiento siempre tiene prioridad.</p></details>
+      <div id="ritualCards" class="ritual-cards"></div>
+      <div id="readingSummary" class="reading-summary" hidden></div>
+      <form id="saveReadingForm" class="save-reading" hidden><label for="readingNote">¿Qué te llevas de esta lectura? <span>(opcional)</span></label><textarea id="readingNote" rows="3" maxlength="1000" placeholder="Una idea, una emoción o un próximo paso…"></textarea><button class="secondary-button" id="saveReading" type="submit">Guardar en mi diario</button></form>
+    </section>
+
     <section class="calculator-section" id="calculadora">
       <div class="calculator-copy">
         <p class="eyebrow"><span></span> ASTROLOGÍA PERSONAL <span></span></p>
         <h2>Calcula tu<br><em>Arcano de Nacimiento</em></h2>
-        <p>Introduce tu fecha de nacimiento para descubrir el signo, el elemento y el reino que acompañan tu esencia.</p>
+        <p>Descubre tu carta simbólica: sumamos los dígitos de tu fecha hasta obtener un número del 1 al 12 y elegimos el palo según tu signo. Una invitación a la reflexión y al autoconocimiento.</p>
       </div>
       <form class="calculator-card" id="calculatorForm">
         <div class="calculator-icon" aria-hidden="true"><img src="./assets/cats/icon-4.png" alt=""></div>
@@ -153,23 +211,11 @@
         </div>
         <button type="submit" class="primary-button">Revelar mi arcano <span aria-hidden="true">→</span></button>
       </form>
-      <div class="calculator-result" id="calculatorResult" aria-live="polite"></div>
+      <div class="calculator-result" id="calculatorResult" aria-live="polite" tabindex="-1"></div>
     </section>
 
-    <section class="study-guide" aria-labelledby="studyGuideTitle">
-      <div class="learning-card">
-        <div class="learning-header">
-          <div class="mystic-woman" aria-hidden="true"><img src="./assets/nacho-guide.jpg" alt=""></div>
-          <div><span>GUÍA DE ESTUDIO</span><strong id="studyGuideTitle">MIRA NOCTURNA</strong></div>
-        </div>
-        <div class="quick-curiosity">
-          <span id="learningCuriosityTitle">+ CURIOSIDAD RÁPIDA</span>
-          <p id="learningCuriosity"></p>
-          <button class="next-curiosity" id="nextCuriosity" type="button">Siguiente curiosidad <span aria-hidden="true">→</span></button>
-        </div>
-      </div>
-    </section>
-
+    <section class="journal-section" id="diario" aria-labelledby="journalTitle"><div class="section-heading"><div><p class="eyebrow">HUELLAS DE TU CAMINO</p><h2 id="journalTitle">Tu diario de consultas</h2></div><span id="journalCount"></span></div><p class="section-intro">Tus lecturas y notas se guardan en este navegador. Puedes volver a ellas, editar tus reflexiones o eliminar una entrada.</p><div class="journal-transfer"><button class="secondary-button" id="exportJournal" type="button">Descargar mi diario</button><label class="secondary-button import-label">Recuperar una copia<input id="importJournal" type="file" accept=".json,application/json"></label></div><p id="journalStatus" role="status"></p><div id="journalEntries"></div></section>
+    <aside class="offline-panel"><p id="offlineStatus" role="status">Preparando el acceso sin conexión…</p><button id="installApp" class="secondary-button" type="button" hidden>Instalar NASHAO</button><details><summary>Cómo instalar en tu teléfono</summary><p>Abre el sitio desde una dirección HTTPS. En Android, busca «Instalar aplicación» en el menú del navegador. En Safari para iPhone, usa Compartir → Añadir a pantalla de inicio. La primera visita necesita conexión.</p></details></aside>
     <footer class="cosmic-footer">
       <div class="progress-orbit">
         <div class="moon-phase"><img src="./assets/cats/icon-5.png" alt="" aria-hidden="true"></div>
