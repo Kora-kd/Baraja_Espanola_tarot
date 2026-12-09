@@ -10,7 +10,7 @@ export function initEnvironment(){
  install.addEventListener('click',async()=>{if(!prompt)return;await prompt.prompt();const result=await prompt.userChoice;if(result.outcome==='accepted')install.hidden=true;prompt=null;});
  addEventListener('appinstalled',()=>{install.hidden=true;status.textContent='NASHAO está instalada en este dispositivo.';});
  if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').then(async registration=>{
+  navigator.serviceWorker.register('./sw.js?v=12').then(async registration=>{
    const worker=registration.installing||registration.waiting||registration.active;
    const ready=()=>{status.textContent=navigator.onLine?'Contenido disponible sin conexión en este navegador.':'Estás sin conexión. Tu mazo y tu diario siguen disponibles.';};
    if(worker?.state==='activated')ready();else worker?.addEventListener('statechange',()=>{if(worker.state==='activated')ready();if(worker.state==='redundant')status.textContent='No se completó la descarga sin conexión. Recarga con conexión para intentarlo de nuevo.';});

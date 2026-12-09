@@ -1,5 +1,6 @@
-import { cardAnalysis, readingAnalysis } from './analysis.js';
-import { cartas } from './mockData.js';
+import { letterFor } from './letters.js?v=12';
+import { cardAnalysis, readingAnalysis } from './analysis.js?v=12';
+import { cartas } from './mockData.js?v=12';
 const $=s=>document.querySelector(s);
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const storageKey='nashao-journal-v1';
@@ -61,9 +62,9 @@ export function initExperience(onReveal){
   if(!reading||reading.revealed.includes(index)||(reading.mode==='one'&&reading.revealed.length))return;
   const record=reading.cards[index],c=cartas.find(c=>c.id===record.id);reading.revealed.push(index);
   const button=slot.querySelector('button');button.disabled=true;button.classList.remove('face-down');button.classList.add('is-revealed');button.setAttribute('aria-label',`${c.nombre}, ${record.inverted?'invertida':'al derecho'}`);
-  button.innerHTML=`<img src="${c.imagenUrl}" alt="${c.nombre}" class="${record.inverted?'reversed':''}">`;
+  button.innerHTML=`<img src="${c.imagenUrl}" alt="${c.nombre}" class="${record.inverted?'reversed':''}"><span class="card-sheen" aria-hidden="true"></span>`;
   if(motion())button.animate([{transform:'rotateY(90deg)',filter:'brightness(1.8)'},{transform:'rotateY(0)',filter:'brightness(1)'}],{duration:650,easing:'ease-out'});
-  const meaning=record.inverted?c.significadoInvertido.general:c.significadoDerecho.general;
+  const meaning=record.inverted?letterFor(c).edge:letterFor(c).scene.split('\n\n')[0];
   slot.querySelector('.slot-meaning').innerHTML=`<h3>${c.nombre}</h3><span>${record.inverted?'Invertida':'Al derecho'} · ${c.fortaleza}</span><p>${meaning}</p><details class="card-detail"><summary>Profundizar en esta carta</summary>${cardAnalysis(record).paragraphs.map(p=>`<p>${escapeHTML(p)}</p>`).join('')}<h4>Reflexiona</h4><p>${c.reflexion}</p></details>`;
   onReveal(record);tone();
   if(reading.mode==='one')rootDim(index);
@@ -73,7 +74,7 @@ export function initExperience(onReveal){
    const records=reading.mode==='one'?[record]:reading.cards;
    const sections=readingAnalysis(records);
    reading.summary=sections.map(section=>`${section.title}\n${section.text}`).join('\n\n');
-   const summary=$('#readingSummary');summary.hidden=false;summary.innerHTML=`<p class="eyebrow">LECTURA EN PROFUNDIDAD</p>${sections.map((section,index)=>`<section class="analysis-section"><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.text)}</p></section>`).join('')}`;
+   const summary=$('#readingSummary');summary.hidden=false;summary.innerHTML=`<p class="eyebrow">UNA LECTURA PARA HABITAR</p>${sections.map((section,index)=>`<section class="analysis-section"><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.text)}</p></section>`).join('')}`;
    $('#saveReadingForm').hidden=false;
   }
  }

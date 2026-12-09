@@ -39,7 +39,7 @@ Usa un servidor HTTP: abrir `index.html` mediante `file://` no permite ejecutar 
 | **Conservar tu recorrido** | Guarda hasta 100 consultas, edita notas y recupera una eliminación con «Deshacer» mientras el control siga disponible. |
 | **Llevarte el diario** | Descarga una copia JSON o importa una copia válida, conservando las consultas existentes y evitando duplicados por identificador. |
 
-Los análisis se elaboran localmente a partir de interpretaciones editoriales y reglas de composición. No usan un servicio de IA ni envían tus consultas a un servidor. Son propuestas de reflexión simbólica, no predicciones de acontecimientos.
+Las lecturas se elaboran localmente a partir de 48 textos narrativos originales y reglas de composición. Cada carta parte de una escena concreta, abre una tensión y propone un gesto y una pregunta; los significados simbólicos siguen disponibles en el modelo de datos. No usan un servicio de IA ni envían tus consultas a un servidor. Son propuestas de reflexión simbólica, no predicciones de acontecimientos.
 
 ## Una atmósfera que puedes controlar
 
@@ -86,7 +86,7 @@ NASHAO incluye un manifiesto de aplicación y un service worker. Tras una primer
 - **Desarrollo local:** `localhost` permite probar el service worker.
 - **Publicación:** utiliza alojamiento estático con HTTPS. Para abrirlo desde un teléfono necesitas una dirección accesible desde ese dispositivo; su `localhost` no es el de tu computadora.
 
-Durante el desarrollo, las peticiones intentan obtener la versión de la red y usan la copia local cuando la red falla. Si cambias la lista de archivos que necesita la aplicación sin conexión, actualiza `ASSETS` y la versión de caché en `sw.js`.
+Los módulos y estilos usan identificadores de versión para evitar mezclar ediciones antiguas con nuevas. Durante el desarrollo, las peticiones intentan obtener la versión de la red y usan la copia local cuando la red falla. Si cambias la lista de archivos que necesita la aplicación sin conexión, actualiza `ASSETS` y la versión de caché en `sw.js`.
 
 ## Organización del código
 
@@ -96,12 +96,15 @@ Durante el desarrollo, las peticiones intentan obtener la versión de la red y u
 | `styles.css` | Diseño adaptable, estados de foco y animaciones. |
 | `app.js` | Explorador, calculadora e integración de la interfaz. |
 | `mockData.js` / `meanings.js` | Datos de las 48 cartas e interpretaciones individuales. |
-| `analysis.js` | Análisis de una carta y composición de lecturas de tres posiciones. |
+| `letters.js` / `analysis.js` | Textos narrativos originales y composición de lecturas de una o tres cartas. |
+| `card-light.js` | Reflejo y destello interactivo al pasar el puntero por las cartas. |
 | `arcanoCalculator.js` | Validación de fechas, signo y reducción numérica. |
 | `experience.js` | Ritual, sonido, diario y transferencia de copias. |
 | `cosmos.js` / `environment.js` | Cielo animado, preferencias de ambiente e instalación. |
 | `sw.js` / `manifest.webmanifest` | Caché para uso sin conexión y configuración de la aplicación instalable. |
-| `assets/` | Ilustraciones, 48 cartas SVG, iconos y recursos de Nashao. |
+| `assets/` | Arte realista, 48 cartas SVG con imágenes embebidas, iconos y recursos de Nashao. |
+| `revision-cartas.html` | Galería por palos con ampliación para revisar las 48 cartas. |
+| `scripts/rebuild_deck.py` / `scripts/slice_deck.swift` | Reconstrucción de cartas a partir del atlas con recortes exactos en macOS. |
 | `tests/core.test.mjs` | Comprobaciones de cálculo, contenido, análisis y copias del diario. |
 
 La aplicación ejecuta los archivos **JavaScript** directamente, mediante módulos ES. Los archivos TypeScript existentes son auxiliares y no constituyen un proceso de compilación completo: `app.ts` no reproduce toda la interfaz de `app.js`. No recompiles los `.ts` sobre los `.js` sin unificar antes ambas versiones.
@@ -124,6 +127,8 @@ Antes de proponer cambios, revisa también en el navegador:
 - Recarga sin servidor disponible después de descargar la caché.
 
 Las comprobaciones de teclado, semántica y colores principales no sustituyen una auditoría completa con lectores de pantalla y dispositivos reales.
+
+La procedencia del arte y el prompt están en [`assets/cartas/ARTWORK.md`](assets/cartas/ARTWORK.md); las decisiones y referencias editoriales, en [`docs/voz-editorial.md`](docs/voz-editorial.md).
 
 ## Colaborar
 
