@@ -1,9 +1,11 @@
-import { initEnvironment } from './environment.js';
-import { cardAnalysis } from './analysis.js';
-import { initCosmos } from './cosmos.js';
-import { initExperience, openRitual, saveBirthReading } from './experience.js';
-import { cartas } from './mockData.js';
-import { calcularArcanoNacimiento } from './arcanoCalculator.js';
+import { letterFor } from './letters.js?v=12';
+import { initCardLight } from './card-light.js?v=12';
+import { initEnvironment } from './environment.js?v=12';
+import { cardAnalysis, birthAnalysis } from './analysis.js?v=12';
+import { initCosmos } from './cosmos.js?v=12';
+import { initExperience, openRitual, saveBirthReading } from './experience.js?v=12';
+import { cartas } from './mockData.js?v=12';
+import { calcularArcanoNacimiento } from './arcanoCalculator.js?v=12';
 
 const $ = selector => document.querySelector(selector);
 const estado = {
@@ -103,14 +105,12 @@ function renderCard(){
   $('#cardKicker').textContent=`${c.palo.toUpperCase()} · ${romanos[c.numero]}`; $('#cardTitle').textContent=c.nombre;
   $('#astrologyRow').innerHTML=`<span>${c.asociacionAstrologica.planeta}</span><span>${c.asociacionAstrologica.elemento}</span>`;
   $('#keywordList').innerHTML=significado.palabrasClave.map(k=>`<span>${k}</span>`).join('');
-  $('#meaningText').textContent=significado.general;
-  if(invertida){
-    $('#contextLabelOne').textContent='Bloqueo'; $('#contextTextOne').textContent=c.significadoInvertido.bloqueo;
-    $('#contextLabelTwo').textContent='Consejo'; $('#contextTextTwo').textContent=c.significadoInvertido.consejo;
-  }else{
-    $('#contextLabelOne').textContent='Amor'; $('#contextTextOne').textContent=c.significadoDerecho.amor;
-    $('#contextLabelTwo').textContent='Trabajo'; $('#contextTextTwo').textContent=c.significadoDerecho.trabajo;
-  }
+  $('#meaningText').textContent=estado.orientacion==='invertido'?letterFor(c).edge:letterFor(c).scene.split('\n\n')[0];
+  const letter=letterFor(c);
+  $('#contextLabelOne').textContent=invertida?'La imagen al otro lado':'Lo que queda entre líneas';
+  $('#contextTextOne').textContent=invertida?letter.scene.split('\n\n')[0]:letter.edge;
+  $('#contextLabelTwo').textContent='Para llevarte contigo';
+  $('#contextTextTwo').textContent=letter.gesture;
   $('#tarotCard').classList.toggle('inverted',invertida);
   $('#derechoBtn').classList.toggle('active',!invertida); $('#invertidoBtn').classList.toggle('active',invertida);
   const items=delReino(c.palo);
@@ -123,7 +123,7 @@ function renderCard(){
   $('#cardSelect').value=c.id;
   animateReveal($('#realCardImage')); animateReveal($('.meaning-panel'));
   const detail=cardAnalysis({id:c.id,inverted:invertida});
-  $('#extendedMeaning').innerHTML=`<summary>Lectura detallada y práctica personal</summary>${detail.paragraphs.map(p=>`<p>${p}</p>`).join('')}<h4>Un paso concreto</h4><p>${detail.action}</p><blockquote>${detail.question}</blockquote>`;
+  $('#extendedMeaning').innerHTML=`<summary>Lectura detallada y práctica personal</summary><h4>${detail.title}</h4>${letter.scene.split('\n\n').slice(1).map(p=>`<p>${p}</p>`).join('')}<blockquote>${detail.question}</blockquote>`;
   renderProgress();
 }
 
@@ -185,8 +185,9 @@ $('#calculatorForm').addEventListener('submit',e=>{
   let value=digits.reduce((sum,n)=>sum+n,0);
   const steps=[`${digits.join(' + ')} = ${value}`];
   while(value>12){const parts=String(value).split('').map(Number);value=parts.reduce((sum,n)=>sum+n,0);steps.push(`${parts.join(' + ')} = ${value}`);}
-  const synthesis=`${carta.nombre} · ${r.signo} · ${r.elemento}.\n\n${cardAnalysis({id:carta.id,inverted:false}).paragraphs.join('\n\n')}\n\nFortaleza: ${carta.fortaleza}.\nDesafío: ${carta.significadoInvertido.bloqueo}\n\nEn tus vínculos: ${carta.significadoDerecho.amor}\nEn proyectos: ${carta.significadoDerecho.trabajo}\n\nPráctica: ${carta.significadoInvertido.consejo}\n\n${carta.reflexion}`;
-  el.innerHTML=`<img class="birth-card" src="${carta.imagenUrl}" alt="${carta.nombre}"><div class="arcana-result-copy"><span class="result-eyebrow">TU CARTA DE NACIMIENTO · ${r.numero}</span><h3>${carta.nombre}</h3><p>${r.signo} · ${r.elemento}</p><p>${carta.significadoDerecho.general}</p><div class="birth-insights"><div><h4>Tu fortaleza simbólica</h4><p>${carta.fortaleza}. ${carta.significadoDerecho.trabajo}</p></div><div><h4>Un desafío para observar</h4><p>${carta.significadoInvertido.bloqueo}</p></div></div><div class="birth-depth"><h4>Cómo integrar esta carta</h4><p>${cardAnalysis({id:carta.id,inverted:false}).paragraphs[1]}</p><h4>Una práctica personal</h4><p>${carta.significadoInvertido.consejo} Anota lo que observas durante una semana y distingue los hechos de las expectativas.</p></div><blockquote>${carta.reflexion}</blockquote><details class="birth-method"><summary>Cómo llegamos a tu carta</summary><ol><li>Sumamos los dígitos de tu fecha: ${steps.join(' → ')}.</li><li>El número ${r.numero} elige la carta dentro del palo.</li><li>${r.signo} se asocia a ${r.elemento}, y este elemento al palo de ${r.palo}.</li></ol><p>Es el método simbólico de NASHAO para la baraja española; no una equivalencia con los arcanos mayores del tarot.</p></details><div class="birth-actions"><button class="secondary-button" id="exploreBirth" type="button">Explorar esta carta →</button><button class="secondary-button" id="saveBirth" type="button">Guardar carta natal</button></div><p id="birthSaveStatus" role="status"></p></div>`;
+  const sections=birthAnalysis(carta,r);
+  const synthesis=`${carta.nombre} · ${r.signo} · ${r.elemento}\n\n${sections.map(s=>`${s.title}\n${s.text}`).join('\n\n')}`;
+  el.innerHTML=`<span class="birth-card-shell"><img class="birth-card" src="${carta.imagenUrl}" alt="${carta.nombre}"><span class="card-sheen" aria-hidden="true"></span></span><div class="arcana-result-copy"><span class="result-eyebrow">TU CARTA DE NACIMIENTO · ${r.numero}</span><h3>${carta.nombre}</h3><p class="birth-sign">${r.signo} · ${r.elemento} · ${carta.fortaleza}</p><p class="birth-reading-note">Lee sin prisa. Quédate con lo que te encuentre; puedes dejar pasar lo demás.</p><div class="birth-essay">${sections.map(section=>section.kind==='question'?`<blockquote>${section.text}</blockquote>`:section.kind==='scene'?`<section class="letter-scene"><h4>${section.title}</h4>${section.text.split('\n\n').map(p=>`<p>${p}</p>`).join('')}</section>`:`<section class="letter-${section.kind}">${section.kind==='gesture'?`<h4>${section.title}</h4>`:''}<p>${section.text}</p></section>`).join('')}</div><details class="birth-method"><summary>Cómo llegamos a tu carta</summary><ol><li>Sumamos los dígitos de tu fecha: ${steps.join(' → ')}.</li><li>El número ${r.numero} elige la carta dentro del palo.</li><li>${r.signo} se asocia a ${r.elemento}, y este elemento al palo de ${r.palo}.</li></ol><p>Es el método simbólico de NASHAO para la baraja española.</p></details><div class="birth-actions"><button class="secondary-button" id="exploreBirth" type="button">Explorar esta carta →</button><button class="secondary-button" id="saveBirth" type="button">Guardar carta natal</button></div><p id="birthSaveStatus" role="status"></p></div>`;
   $('#saveBirth').addEventListener('click',()=>{if(saveBirthReading(carta,synthesis)){$('#saveBirth').disabled=true;$('#saveBirth').textContent='✓ Guardada en tu diario';$('#birthSaveStatus').textContent='Puedes añadir tu reflexión en el diario.';}else $('#birthSaveStatus').textContent='No se pudo guardar. Comprueba el almacenamiento o el límite de 100 consultas.';});
   el.classList.add('visible');
   animateReveal(el);
@@ -222,3 +223,5 @@ initEnvironment();
 initCosmos();
 
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('#mainNav').classList.contains('open')){$('#mainNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false');$('#menuToggle').setAttribute('aria-label','Abrir menú');$('#menuToggle').focus();}});
+
+initCardLight();

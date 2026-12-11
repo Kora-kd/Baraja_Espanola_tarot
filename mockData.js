@@ -1,4 +1,4 @@
-import { interpretaciones } from './meanings.js';
+import { interpretaciones } from './meanings.js?v=12';
 const palos = [
   { palo:'Espadas', reino:'Aire', elemento:'Aire', planeta:'Mercurio', signo:'Acuario', curiosidad:'La espada corta a través de la duda y devuelve prioridad a la verdad.' },
   { palo:'Oros', reino:'Tierra', elemento:'Tierra', planeta:'Saturno', signo:'Tauro', curiosidad:'El oro expresa recursos, trabajo paciente y valor capaz de hacerse tangible.' },

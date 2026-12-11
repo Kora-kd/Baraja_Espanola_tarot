@@ -624,3 +624,46 @@ html:has(.motion-paused) { scroll-behavior:auto; }
  .cat-hero .cat-still { display:block; }
  .cat-puppet { display:none; }
 }
+/* Ivory stock, bevelled edges and a restrained satin finish. */
+.card-face { padding:5px;background:linear-gradient(135deg,#fff6dc,#bfaa84 48%,#f5e4bc);border-color:#ebd9b1;box-shadow:0 22px 40px #0007,2px 3px 0 #b7a07c,0 0 24px #d2aa631a; }
+.card-border { border:0;background:#eee0c4; }
+.card-border::before,.card-border::after { display:none; }
+.real-card-image { border-radius:7px; }
+.ritual-card.is-revealed { border-color:#ead7b1;box-shadow:0 18px 35px #0006,1px 2px 0 #a48b63; }
+.birth-card { border-color:#e7d3aa;box-shadow:0 14px 30px #0005,1px 2px 0 #a48b63; }
+/* Satin light follows the pointer without moving the illustration. */
+.birth-card-shell { position:relative;display:block;width:130px;margin-top:25px;border-radius:8px; }
+.birth-card-shell .birth-card { display:block;width:100%;margin:0; }
+.card-sheen { position:absolute;inset:0;z-index:12;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .32s ease; }
+.card-sheen::before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,35%),#fff7d86b 0%,#ffe2a12b 23%,transparent 58%);mix-blend-mode:screen; }
+.card-sheen::after { content:'';position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 40%,#fff8df00 44%,#fff8df88 49%,#ffffffaa 50%,#fff8df44 53%,transparent 59%);transform:translateX(-85%); }
+@media(hover:hover) and (pointer:fine) {
+ .light-active > .card-sheen { opacity:1; }
+ .light-active > .card-sheen::after { animation:card-light-pass 1.1s cubic-bezier(.2,.65,.25,1) both; }
+ .tarot-card.light-active .card-face,.ritual-card.light-active { box-shadow:0 20px 40px #0006,0 0 24px #edc98555; }
+}
+@keyframes card-light-pass { 0% { transform:translateX(-85%);opacity:0; } 18% { opacity:.7; } 75% { opacity:.4; } 100% { transform:translateX(85%);opacity:0; } }
+.ritual-card:focus-visible { outline:2px solid #fff0b9;outline-offset:5px; }
+.motion-paused .card-sheen::after { animation:none!important;opacity:0; }
+@media(prefers-reduced-motion:reduce) { .card-sheen::after { animation:none!important;opacity:0; }.card-sheen { transition:none; } }
+@media(max-width:560px) { .birth-card-shell { width:110px;margin-top:0;justify-self:center; } }
+@media(hover:hover) and (pointer:fine) {
+ .tarot-card:hover > .card-sheen,.ritual-card:hover > .card-sheen,.birth-card-shell:hover > .card-sheen { opacity:1; }
+ .tarot-card:hover > .card-sheen::after,.ritual-card:hover > .card-sheen::after,.birth-card-shell:hover > .card-sheen::after { animation:card-light-pass 1.1s cubic-bezier(.2,.65,.25,1) both; }
+}
+.birth-essay { max-width:720px;margin:32px auto 0;text-align:left; }
+.birth-essay > section { padding:22px 0;border-top:1px solid var(--line); }
+.birth-essay h4 { margin:0 0 12px;color:var(--gold-bright);font-size:16px;font-weight:600;line-height:1.6; }
+.calculator-result .birth-essay p { margin:0;text-align:left;font-size:15px;line-height:1.95;color:#d1d1dc; }
+.calculator-result .birth-reading-note { font-size:12px;color:#aeb1c4;max-width:580px;margin:16px auto 0; }
+.calculator-result .birth-sign { color:var(--gold-bright);font-size:13px;letter-spacing:.3px; }
+.calculator-result.visible > .birth-card-shell { position:sticky;top:100px; }
+@media(max-width:560px) { .calculator-result.visible > .birth-card-shell { position:relative;top:auto; }.birth-essay { margin-top:24px; }.birth-essay h4 { font-size:15px; }.calculator-result .birth-essay p { font-size:14px;line-height:1.9; } }
+.birth-essay .letter-scene { border-top:0;padding-top:0; }
+.birth-essay .letter-scene h4 { color:var(--bone);font:500 clamp(25px,3vw,36px)/1.35 'Cinzel',serif;letter-spacing:-.4px;margin-bottom:26px; }
+.calculator-result .letter-scene p { font:400 18px/1.95 Georgia,serif;color:#e3dfd5;margin:0 0 22px; }
+.birth-essay .letter-edge { padding:22px 24px;border-left:2px solid #b28bcf;border-top:0;background:#a080bd0b;margin:16px 0 28px; }
+.calculator-result .letter-edge p { color:#ccc0dc;font-style:italic; }
+.birth-essay .letter-gesture { border:0; }
+.birth-essay blockquote { font-size:22px;line-height:1.6;padding-block:22px; }
+@media(max-width:560px){.calculator-result .letter-scene p{font-size:17px;line-height:1.9;}.birth-essay .letter-edge{padding:18px;}.birth-essay blockquote{font-size:19px;}}
